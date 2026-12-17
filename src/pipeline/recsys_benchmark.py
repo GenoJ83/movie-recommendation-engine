@@ -73,7 +73,7 @@ class TruncatedSvdRecommender:
         # Normalize candidate scores to [0, 1] and apply Maximal Marginal Relevance re-ranking
         pool = [int(i) for i in np.argsort(-raw)[: max(top_k * 3, 25)]]
         vals = np.array([raw[i] for i in pool], dtype=np.float64)
-        vmin, vmax = float(vals.min()), float(vals.max())
+        vmin, vmax = float(np.min(vals)), float(np.max(vals))
         norm_scores = {i: (float(raw[i]) - vmin) / max(vmax - vmin, 1e-9) for i in pool}
 
         emb = self.item_embeddings
