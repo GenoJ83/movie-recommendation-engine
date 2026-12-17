@@ -76,17 +76,18 @@ class TruncatedSvdRecommender:
         vmin, vmax = float(vals.min()), float(vals.max())
         norm_scores = {i: (float(raw[i]) - vmin) / max(vmax - vmin, 1e-9) for i in pool}
 
+        emb = self.item_embeddings
         selected: list[int] = []
         remaining = list(pool)
         while len(selected) < top_k and remaining:
             if not selected:
                 best = remaining[0]
             else:
-                sel_mat = self.item_embeddings[selected]
+                sel_mat = emb[selected]
                 best = max(
                     remaining,
                     key=lambda cand: mmr_lambda * norm_scores[cand]
-                    - (1.0 - mmr_lambda) * float(np.max(sel_mat @ self.item_embeddings[cand])),
+                    - (1.0 - mmr_lambda) * float(np.max(sel_mat @ emb[cand])),
                 )
             selected.append(best)
             remaining.remove(best)
